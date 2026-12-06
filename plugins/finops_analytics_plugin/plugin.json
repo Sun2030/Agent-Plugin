@@ -1,0 +1,11 @@
+{
+  "id": "finops_analytics_plugin",
+  "name": "企业账单洞察与风控准入插件",
+  "version": "1.0.0",
+  "layer": "hybrid",
+  "description": "自研典型功能插件：提供企业商务卡当月账单洞察、异常交易检测与四维硬风控准入试算工具组及专职子智能体。",
+  "source_repo": "self-built (Agent-Plugin)",
+  "entry": "entry:register",
+  "capabilities": ["tool_groups", "subagents", "sop_steps", "http_routes"],
+  "requires": ["esp_knowledge_plugin"]
+}

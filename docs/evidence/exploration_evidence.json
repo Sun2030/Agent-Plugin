@@ -1,0 +1,361 @@
+{
+  "environment": {
+    "agentscope_version": "2.0.12",
+    "python_version": "3.12.16",
+    "platform": "Linux-6.18.65-x86_64-with-glibc2.39",
+    "integrated_repositories": [
+      "Sun2030/ESPAgent (Enterprise Commercial Card Customer Service MVP on AgentScope 2.0)",
+      "acgs-ai/agentscope-acgs (Constitutional Tool Governance Middleware on AgentScope 2.0)",
+      "agentscope-ai/skills (Official AgentScope SKILL.md Packs)",
+      "agentscope-ai/QwenPaw (Plugin Manifest & Revocable Ledger Design Reference)",
+      "Sun2030/Agent-Plugin (3 Self-Built Archetype Agents + Stdio MCP Server + L6 Microkernel)"
+    ]
+  },
+  "layers": {
+    "L1": {
+      "layer": "L1_Capability_Toolkit_Skill_MCP",
+      "flat_merge": {
+        "turn0_exposed_tools": [
+          "search_standard_qa",
+          "search_user_manual",
+          "query_employee_spend_summary",
+          "detect_abnormal_transactions",
+          "evaluate_temp_limit_risk",
+          "submit_limit_adjustment_order",
+          "execute_raw_admin_sql"
+        ],
+        "turn0_schema_bytes": 3832,
+        "reply_preview": "【平铺合并答复】张伟当月已消费 ¥18,500（剩余授信池 ¥190,000），可由管理员在【额度管理】提交临额申请，经复核员审批后实时生效。"
+      },
+      "progressive_merge": {
+        "turn0_exposed_tools": [
+          "Skill",
+          "reset_tools"
+        ],
+        "turn0_schema_bytes": 1740,
+        "turn1_activated_tools": [
+          "Skill",
+          "reset_tools",
+          "search_standard_qa",
+          "search_user_manual",
+          "query_employee_spend_summary",
+          "detect_abnormal_transactions",
+          "evaluate_temp_limit_risk"
+        ],
+        "turn1_schema_bytes": 4481,
+        "turn0_schema_reduction_pct": 54.59,
+        "workorder_tools_kept_isolated": true,
+        "reply_preview": "【渐进式合并答复（已执行 4 项按需工具）】依据技能 `card_finops_triage` 与 `STD-QA-TEMP-LIMIT-001`：张伟逾期 ¥0，企业可用池 ¥1"
+      },
+      "stdio_mcp_merge": {
+        "discovered_mcp_tools": [
+          "mcp__finops_stdio_mcp__mcp_query_corp_card_ledger",
+          "mcp__finops_stdio_mcp__mcp_simulate_temp_limit_quota"
+        ],
+        "mcp_reply": "MCP 跨进程联查成功：{\"eligible\": true, \"cornum\": \"CORP8801\", \"employee_id\": \"EMP_ZHANG\", \"fixed_limit\": 20000, \"requested_temp_limit\": 50000, \"delta_exposure\": 30000, \"corp_available_pool_after\": 160000, \"requires_reviewer_approval\": true, \"rejection_reasons\": []}"
+      },
+      "pitfall_silent_collision": {
+        "duplicate_tool_name": "query_records",
+        "registered_in_groups": [
+          "billing_grp",
+          "risk_grp"
+        ],
+        "actual_winner_payload": {
+          "source": "risk_domain",
+          "key": "CORP8801",
+          "risk_hits": 0
+        },
+        "finding": "原生 Toolkit 在两个已激活 ToolGroup 含同名工具时后注册组静默覆盖先注册组，需微内核层引入命名空间策略治理。"
+      },
+      "execution_time_ms": 1822.51
+    },
+    "L2": {
+      "layer": "L2_Middleware_Aspect_Composition",
+      "acgs_hard_deny": {
+        "attack_sql": "DROP TABLE t_card_ledger; --",
+        "final_reply": "操作已被金融合规宪法门禁拦截（状态：`denied`）：",
+        "think_tag_stripped": true,
+        "elapsed_ms_recorded": true
+      },
+      "acgs_zero_intrusion_hitl_escalation": {
+        "underlying_tool_default_permission": "ALLOW",
+        "escalated_confirm_events": [
+          "submit_limit_adjustment_order"
+        ]
+      },
+      "budget_control_wrapup": {
+        "call_1_tool_choice": "auto",
+        "call_2_forced_tool_choice": "none",
+        "final_reply": "预算受限自动收敛：张伟当月已用额度 ¥18,500，无逾期。"
+      },
+      "pitfall_middleware_ordering": {
+        "wrong_order_precheck_violations": [
+          "leaked_manual_section_number"
+        ],
+        "right_order_precheck_violations": [],
+        "onion_execution_trace": [
+          "MW_Outer:on_reply:enter",
+          "MW_Inner:on_reply:enter",
+          "MW_Outer:on_system_prompt:transform",
+          "MW_Inner:on_system_prompt:transform",
+          "MW_Outer:on_system_prompt:transform",
+          "MW_Inner:on_system_prompt:transform",
+          "MW_Outer:on_check_permission:enter",
+          "MW_Inner:on_check_permission:enter",
+          "MW_Inner:on_check_permission:exit->allow",
+          "MW_Outer:on_check_permission:exit->allow",
+          "MW_Outer:on_acting:enter",
+          "MW_Inner:on_acting:enter",
+          "MW_Inner:on_acting:exit",
+          "MW_Outer:on_acting:exit",
+          "MW_Outer:on_system_prompt:transform",
+          "MW_Inner:on_system_prompt:transform",
+          "MW_Outer:on_system_prompt:transform",
+          "MW_Inner:on_system_prompt:transform",
+          "MW_Inner:on_reply:exit",
+          "MW_Outer:on_reply:exit"
+        ]
+      },
+      "execution_time_ms": 185.71
+    },
+    "L3": {
+      "layer": "L3_Multi_Agent_Orchestration_Topologies",
+      "team_pipeline": {
+        "parallel_fanout_members": [
+          "esp_policy_expert",
+          "billing_analyst",
+          "risk_auditor"
+        ],
+        "hitl_parked_on_tool": "submit_limit_adjustment_order",
+        "hitl_resumed_and_order_created": true,
+        "leader_context_msg_count": 2,
+        "isolated_members_total_msg_count": 8,
+        "leader_final_summary": "【超级助理协同办结】已完成政策核验、实时账单对账、风控压力测算及工单创建：\n- 子智能体协同回执数：4\n- 最新工单状态：已成功创建临时调额申请工单：`{\"order_id\": \"ORD-LIMIT-9CBE3C90\", \"cornum\": \"CORP8801\", \"employee_id\": \"EMP_ZHANG\", \"target_temp_limit\": 50000, \"valid_days\": 30, \"reason\": \"12月海外技术峰会差旅额度保障\", \"workflow_status\": \"PENDING_REVIEWER_APPROVAL\"}`。\n重要提示：该工单当前状态为 `PENDING_REVIEWER_APPROVAL`，须经企业授权复核员登录企服平台审批通过后方可实时生效。\n- 生效提醒：须经企业授权复核员登录企服平台审批通过方可实时生效。"
+      },
+      "goal_pipeline": {
+        "iterations_used": 1,
+        "total_agent_turns": 4,
+        "converged_final_report": "已依据 STD-QA-TEMP-LIMIT-001 核对企业剩余可用授信池 ¥190,000（30天<=90天上限）：管理员在【卡片管理->额度管理->临时额度调整】提交后，须经企业授权复核员审批通过方可实时生效。"
+      },
+      "sop_engine": {
+        "final_phase": "completed",
+        "milestone_events": [
+          {
+            "event": "SOP_STEP_STARTED",
+            "step": "Milestone1_Policy",
+            "attempt": 1
+          },
+          {
+            "event": "SOP_STEP_ENDED",
+            "step": "Milestone1_Policy",
+            "phase": "completed"
+          },
+          {
+            "event": "SOP_STEP_STARTED",
+            "step": "Milestone2_Risk",
+            "attempt": 1
+          },
+          {
+            "event": "SOP_STEP_ENDED",
+            "step": "Milestone2_Risk",
+            "phase": "completed"
+          },
+          {
+            "event": "SOP_STEP_STARTED",
+            "step": "Milestone3_WorkOrder",
+            "attempt": 1
+          },
+          {
+            "event": "SOP_STEP_ENDED",
+            "step": "Milestone3_WorkOrder",
+            "phase": "completed"
+          }
+        ],
+        "serialized_step_phases": [
+          "completed",
+          "completed",
+          "completed"
+        ]
+      },
+      "execution_time_ms": 312.86
+    },
+    "L4": {
+      "layer": "L4_Application_And_Gateway_Merge",
+      "pattern_4a_subapp_mount": {
+        "esp_ready_status": 200,
+        "esp_chat_status": 200,
+        "esp_reply_kind": "direct_qa",
+        "esp_answer_preview": "企业管理员登录商务卡企服平台后，依次进入【卡片管理】->【额度管理】->【临时额度调整】，选择对应持卡员工并填写目标临时额度与有效期。提交后须经企业授权复核员审",
+        "finops_chat_status": 200,
+        "finops_answer_preview": "已完成账单核查：企业 `CORP8801` 总授信剩余可用池为 ¥190,000；员工 `EMP_ZHANG`（张伟，尾号 6228）固定额度 ¥20,000，"
+      },
+      "pattern_4b_unified_sse_facade": {
+        "http_status": 200,
+        "routed_backends": [
+          "finops_agent",
+          "esp_agent"
+        ],
+        "total_normalized_events": 17,
+        "event_types_seen": [
+          "route",
+          "delta",
+          "final_message",
+          "progress",
+          "done"
+        ],
+        "final_messages_by_source": {
+          "finops_agent": "已完成账单核查：企业 `CORP8801` 总授信剩余可用池为 ¥190,000；员工 `EMP_ZHANG`（张伟，尾号 6228）固定额度 ¥20,000，",
+          "esp_agent": "企业管理员登录商务卡企服平台后，依次进入【卡片管理】->【额度管理】->【临时额度调整】，选择对应持卡员工并填写目标临时额度与有效期。提交后须经企业授权复核员审"
+        }
+      },
+      "execution_time_ms": 56.35
+    },
+    "L5": {
+      "layer": "L5_Protocol_Federation_A2A_And_MCP",
+      "discovered_agent_card": {
+        "name": "ESPAgentRemotePeer",
+        "skills": [
+          "commercial_card_policy_qa"
+        ],
+        "protocol_binding": "JSONRPC",
+        "protocol_version": "1.0"
+      },
+      "direct_a2a_streaming": {
+        "delta_chunks_count": 2,
+        "reconstructed_answer": "企业管理员登录商务卡企服平台后，依次进入【卡片管理】->【额度管理】->【临时额度调整】，选择对应持卡员工并填写目标临时额度与有效期。提交后须经企业授权复核员审批通过方可实时生效；单笔临时调额上限以企业授信可用敞口为准。"
+      },
+      "pitfall_a2a_vs_team_member_boundary": {
+        "attempted": "TeamMember(agent=A2AAgent(...))",
+        "caught_validation_error": "Input should be an instance of Agent",
+        "root_cause": "A2AAgent 刻意不继承 Agent 且无本地 AgentState/structured_schema，需经 DelegationTool 桥接。"
+      },
+      "federated_hybrid_execution": {
+        "final_reply": "【跨进程联邦协同完成】本地账单核查与远端 A2A 节点（`ESPAgentRemotePeer`）并发返回：\n- 本地账单：{\"found\": true, \"cornum\": \"CORP8801\", \"corp_name\": \"星海智造科技有限公司\", \"bill...\n- 远端制度：企业管理员登录商务卡企服平台后，依次进入【卡片管理】->【额度管理】->【临时额度调整】，选择对应持卡员工并填写目标临时额度与有效期。提交后须经企业授权复核员审批通过方可实时生效；单笔临时调额上限以企业授信可用敞口为准。"
+      },
+      "execution_time_ms": 43.49
+    },
+    "L6": {
+      "layer": "L6_Declarative_Plugin_Microkernel",
+      "topological_load_order": [
+        "acgs_governance_plugin",
+        "esp_knowledge_plugin",
+        "skills_pack_plugin",
+        "finops_analytics_plugin",
+        "workorder_hitl_plugin"
+      ],
+      "initial_host_snapshot": {
+        "active_plugins": [
+          {
+            "id": "acgs_governance_plugin",
+            "version": "1.0.0",
+            "layer": "L2_middleware",
+            "source_repo": "https://github.com/acgs-ai/agentscope-acgs",
+            "generation": 1,
+            "contributions_count": 2
+          },
+          {
+            "id": "esp_knowledge_plugin",
+            "version": "1.0.0",
+            "layer": "hybrid",
+            "source_repo": "https://github.com/Sun2030/ESPAgent",
+            "generation": 2,
+            "contributions_count": 6
+          },
+          {
+            "id": "skills_pack_plugin",
+            "version": "1.0.0",
+            "layer": "L1_capability",
+            "source_repo": "https://github.com/agentscope-ai/skills",
+            "generation": 3,
+            "contributions_count": 1
+          },
+          {
+            "id": "finops_analytics_plugin",
+            "version": "1.0.0",
+            "layer": "hybrid",
+            "source_repo": "self-built (Agent-Plugin)",
+            "generation": 4,
+            "contributions_count": 5
+          },
+          {
+            "id": "workorder_hitl_plugin",
+            "version": "1.0.0",
+            "layer": "hybrid",
+            "source_repo": "self-built (Agent-Plugin)",
+            "generation": 5,
+            "contributions_count": 4
+          }
+        ],
+        "basic_tools": [],
+        "tool_groups": [
+          "esp_knowledge",
+          "finops_billing",
+          "workorder_ops"
+        ],
+        "skill_loaders_count": 1,
+        "mcp_clients": [],
+        "middlewares_ordered": [
+          "10:acgs_governance_plugin.acgs_constitution_guard",
+          "80:esp_knowledge_plugin.esp_think_strip",
+          "90:esp_knowledge_plugin.esp_draft_precheck"
+        ],
+        "subagents": [
+          "esp_policy_expert",
+          "billing_analyst",
+          "risk_auditor",
+          "workorder_executor"
+        ],
+        "sop_steps_ordered": [
+          "10:Step1_Policy_Verification",
+          "20:Step2_Billing_And_Risk_Audit",
+          "30:Step3_WorkOrder_Submission"
+        ],
+        "http_prefixes": [
+          "/governance",
+          "/esp_kb",
+          "/finops",
+          "/workorders"
+        ]
+      },
+      "namespace_collision_fix": {
+        "finops_group_tools": [
+          "query_employee_spend_summary",
+          "detect_abnormal_transactions",
+          "query_records",
+          "evaluate_temp_limit_risk",
+          "finops_analytics_plugin__query_records"
+        ],
+        "both_query_records_preserved": true
+      },
+      "capability_sandbox_guard": "插件 'skills_pack_plugin' 未在 manifest.capabilities 中声明 'tools' 权限",
+      "synthesized_runtimes": {
+        "monolithic_agent_reply": "微内核单Agent合成验证成功：政策与账单双插件工具协同正常，须经复核员审批通过方可实时生效。",
+        "sop_engine_phase": "completed",
+        "sop_steps_count": 3
+      },
+      "hot_unload_and_fencing": {
+        "reverse_dependency_protection": "禁止卸载插件 'acgs_governance_plugin'：仍被活跃插件 ['workorder_hitl_plugin'] 依赖",
+        "workorders_route_status_before_unload": 200,
+        "workorders_route_status_after_unload": 404,
+        "governance_route_status_unaffected": true,
+        "revoked_ledger_entries": [
+          "http_router:/workorders",
+          "sop_step:workorder_step",
+          "subagent:workorder_executor",
+          "tool_group:workorder_ops"
+        ],
+        "stale_context_fence_error": "插件 'workorder_hitl_plugin' (gen=5) 已卸载或失效，禁止继续操作宿主资源",
+        "remaining_subagents": [
+          "esp_policy_expert",
+          "billing_analyst",
+          "risk_auditor"
+        ],
+        "remaining_sop_steps": [
+          "10:Step1_Policy_Verification",
+          "20:Step2_Billing_And_Risk_Audit"
+        ]
+      },
+      "execution_time_ms": 347.29
+    }
+  }
+}

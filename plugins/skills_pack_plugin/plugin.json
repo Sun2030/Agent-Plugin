@@ -1,0 +1,11 @@
+{
+  "id": "skills_pack_plugin",
+  "name": "多源标准作业技能包插件 (Skills Pack)",
+  "version": "1.0.0",
+  "layer": "L1_capability",
+  "description": "融合开源仓库 agentscope-ai/skills 的任务拆解/知识索引技能与企业账务排障标准作业 SKILL.md，经 SkillViewer 按需加载。",
+  "source_repo": "https://github.com/agentscope-ai/skills",
+  "entry": "entry:register",
+  "capabilities": ["skills"],
+  "requires": []
+}

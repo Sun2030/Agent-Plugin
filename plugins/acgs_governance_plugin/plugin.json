@@ -1,0 +1,11 @@
+{
+  "id": "acgs_governance_plugin",
+  "name": "ACGS 宪法级工具安全治理插件",
+  "version": "1.0.0",
+  "layer": "L2_middleware",
+  "description": "集成外部开源仓库 acgs-ai/agentscope-acgs，通过最高优先级洋葱中间件拦截删库/越权/未脱敏导出，并对高危写操作强制触发人工复核。",
+  "source_repo": "https://github.com/acgs-ai/agentscope-acgs",
+  "entry": "entry:register",
+  "capabilities": ["middlewares", "http_routes"],
+  "requires": []
+}

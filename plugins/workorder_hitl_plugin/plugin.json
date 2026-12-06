@@ -1,0 +1,11 @@
+{
+  "id": "workorder_hitl_plugin",
+  "name": "高敏事务工单与人工确认插件",
+  "version": "1.0.0",
+  "layer": "hybrid",
+  "description": "自研典型功能插件：负责提交临时额度调整工单等写操作，强依赖 acgs_governance_plugin 宪法门禁与 finops_analytics_plugin 前置核查。",
+  "source_repo": "self-built (Agent-Plugin)",
+  "entry": "entry:register",
+  "capabilities": ["tool_groups", "subagents", "sop_steps", "http_routes"],
+  "requires": ["acgs_governance_plugin", "finops_analytics_plugin"]
+}

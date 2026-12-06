@@ -1,0 +1,11 @@
+{
+  "id": "esp_knowledge_plugin",
+  "name": "ESPAgent 双路知识与出站预检插件",
+  "version": "1.0.0",
+  "layer": "hybrid",
+  "description": "零侵入桥接现成仓库 Sun2030/ESPAgent 的 KPlus 双路检索工具组、思考标签清洗/流式缓冲规则预检中间件及专职政策专家智能体。",
+  "source_repo": "https://github.com/Sun2030/ESPAgent",
+  "entry": "entry:register",
+  "capabilities": ["tool_groups", "middlewares", "subagents", "sop_steps", "http_routes"],
+  "requires": []
+}
