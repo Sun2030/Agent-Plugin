@@ -9,6 +9,7 @@ import json
 from typing import Annotated, Any
 
 from agentscope.agent import Agent, InjectionConfig, ReActConfig
+from agentscope.middleware import MiddlewareBase
 from agentscope.model import ChatModelBase
 from agentscope.permission import PermissionBehavior, PermissionDecision
 from agentscope.tool import FunctionTool, ToolBase, Toolkit
@@ -144,10 +145,12 @@ def _default_risk_model() -> ChatModelBase:
 def build_risk_evaluator_agent(
     *,
     model: ChatModelBase | None = None,
+    middlewares: list[MiddlewareBase] | None = None,
     name: str = "risk_auditor",
 ) -> Agent:
     """组装专职「风控规则试算与合规审计」Agent."""
     return Agent(
+        middlewares=middlewares,
         name=name,
         system_prompt=(
             "你是企业金融风控合规审计官（risk_auditor），严格校验授信敞口、逾期红线、90天期限与复核员审批前提。"
@@ -159,7 +162,7 @@ def build_risk_evaluator_agent(
     )
 
 
-def build_sop_or_goal_verifier_agent(*, name: str = "compliance_verifier") -> Agent:
+def build_sop_or_goal_verifier_agent(*, middlewares: list[MiddlewareBase] | None = None, name: str = "compliance_verifier") -> Agent:
     """构建专用于 `GoalPipeline` 与 `SOPStep` 的独立合规复核 Agent.
 
     核查标准：
@@ -222,6 +225,7 @@ def build_sop_or_goal_verifier_agent(*, name: str = "compliance_verifier") -> Ag
         )
 
     return Agent(
+        middlewares=middlewares,
         name=name,
         system_prompt="你是独立合规终审官，严格审查执行智能体提交的报告是否具备完整依据与审批前提。",
         model=ReplayableReActChatModel(model_name="verifier-qwen3", planner=_verifier_planner, stream=False),

@@ -35,21 +35,25 @@ def register(ctx: PluginContext) -> None:
         target_object="临时额度",
         evidence_corpus="提交申请后须经企业授权复核员审批通过方可实时生效；有效期最长不超过90天。",
     )
-    ctx.register_middleware(think_mw, middleware_id="esp_think_strip", priority=80)
-    ctx.register_middleware(precheck_mw, middleware_id="esp_draft_precheck", priority=90)
+    ctx.register_middleware(think_mw, middleware_id="esp_think_strip", priority=80, propagate=False)
+    ctx.register_middleware(precheck_mw, middleware_id="esp_draft_precheck", priority=90, propagate=False)
 
-    specialist = build_esp_policy_specialist_agent(rag_adapter=adapter, name="esp_policy_expert")
     ctx.register_subagent(
-        specialist,
+        lambda policies: build_esp_policy_specialist_agent(
+            middlewares=policies, rag_adapter=adapter, name="esp_policy_expert"
+        ),
+        name="esp_policy_expert",
         description="商务卡政策与企服操作手册权威专家（ESPAgent），负责双路检索标准问答与审批前提。",
     )
 
     ctx.register_sop_step(
-        SOPStep(
+        lambda policies: SOPStep(
             subject="Step1_Policy_Verification",
             description="检索商务卡临时额度政策、有效期上限与复核员审批生效前提，输出权威政策依据编号。",
-            executor=build_esp_policy_specialist_agent(rag_adapter=adapter, name="sop_esp_executor"),
-            verifier=build_sop_or_goal_verifier_agent(name="sop_policy_verifier"),
+            executor=build_esp_policy_specialist_agent(
+                middlewares=policies, rag_adapter=adapter, name="sop_esp_executor"
+            ),
+            verifier=build_sop_or_goal_verifier_agent(middlewares=policies, name="sop_policy_verifier"),
             max_attempts=2,
         ),
         step_id="policy_step",

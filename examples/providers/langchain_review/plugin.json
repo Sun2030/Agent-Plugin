@@ -1,0 +1,67 @@
+{
+  "id": "langchain_review",
+  "name": "LangChain Agent",
+  "version": "1.0.0",
+  "entry": null,
+  "capabilities": [
+    "providers"
+  ],
+  "provides": [
+    {
+      "id": "finance.review",
+      "version": "1.0.0",
+      "description": "试算商务卡临额，仅供查询。需传入原额度、目标额度、可用授信池（单位元）和天数。",
+      "permission": "finance.read",
+      "effect": "read",
+      "factory": "review:open_review",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "fixed": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "target": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "pool": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "days": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "fixed",
+          "target",
+          "pool",
+          "days"
+        ],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "delta": {
+            "type": "integer"
+          },
+          "eligible": {
+            "type": "boolean"
+          },
+          "requires_reviewer": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "delta",
+          "eligible",
+          "requires_reviewer"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ]
+}

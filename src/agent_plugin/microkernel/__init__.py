@@ -10,11 +10,14 @@ from .errors import (
 )
 from .host import AgentPluginHost, ConflictPolicy, LoadedPluginRecord
 from .ledger import Registration, TeardownLedger
-from .manifest import PluginCapability, PluginLayer, PluginManifest
+from .manifest import CapabilitySpec, PluginCapability, PluginLayer, PluginManifest
+from .providers import Binding, Principal, RemoteEndpoint
 
 __all__ = [
     "AgentPluginHost",
+    "Binding",
     "CapabilityDeniedError",
+    "CapabilitySpec",
     "ConflictPolicy",
     "DependencyResolutionError",
     "LoadedPluginRecord",
@@ -24,9 +27,11 @@ __all__ = [
     "PluginError",
     "PluginLayer",
     "PluginManifest",
+    "Principal",
     "RegisteredMiddleware",
     "RegisteredSOPStep",
     "Registration",
+    "RemoteEndpoint",
     "StalePluginContextError",
     "TeardownLedger",
 ]

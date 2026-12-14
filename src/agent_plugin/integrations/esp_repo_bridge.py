@@ -272,6 +272,7 @@ def _default_esp_specialist_model() -> ChatModelBase:
 def build_esp_policy_specialist_agent(
     *,
     model: ChatModelBase | None = None,
+    middlewares: list[MiddlewareBase] | None = None,
     rag_adapter: InMemoryKPlusKnowledgeAdapter | None = None,
     name: str = "esp_policy_expert",
 ) -> Agent:
@@ -283,11 +284,11 @@ def build_esp_policy_specialist_agent(
         system_prompt=ANSWER_DRAFT_SYSTEM_PROMPT,
         model=model or _default_esp_specialist_model(),
         toolkit=toolkit,
-        middlewares=build_esp_middlewares_from_repo(
+        middlewares=list(middlewares or []) + list(build_esp_middlewares_from_repo(
             user_raw_query="员工临时额度申请规则",
             target_object="临时额度",
             evidence_corpus="提交申请后须经企业授权复核员审批通过方可实时生效；最长不超过90天。",
-        ),
+        )),
         context_config=ContextConfig(trigger_ratio=0.8, reserve_ratio=0.15, context_buffer_ratio=0.2),
         react_config=ReActConfig(max_iters=4),
         injection_config=InjectionConfig(inject_runtime_state=False),

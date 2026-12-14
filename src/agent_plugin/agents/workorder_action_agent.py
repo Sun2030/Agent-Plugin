@@ -14,6 +14,7 @@ import uuid
 from typing import Annotated, Any
 
 from agentscope.agent import Agent, InjectionConfig, ReActConfig
+from agentscope.middleware import MiddlewareBase
 from agentscope.model import ChatModelBase
 from agentscope.permission import PermissionBehavior, PermissionDecision
 from agentscope.tool import FunctionTool, ToolBase, Toolkit
@@ -141,11 +142,13 @@ def _default_workorder_model() -> ChatModelBase:
 def build_workorder_action_agent(
     *,
     model: ChatModelBase | None = None,
+    middlewares: list[MiddlewareBase] | None = None,
     require_human_confirm: bool = True,
     name: str = "workorder_executor",
 ) -> Agent:
     """组装专职「工单提报与审批流触发」Agent."""
     return Agent(
+        middlewares=middlewares,
         name=name,
         system_prompt=(
             "你是企服事务执行专员（workorder_executor），仅在政策与风控条件明确后提交工单，"

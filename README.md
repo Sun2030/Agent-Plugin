@@ -1,5 +1,9 @@
 # Agent-Plugin — 基于 AgentScope 2.0 的多层次智能体合并与插件化微内核实践
 
+> **实验分支导读** · [按需能力与跨框架接入实录](docs/declarative_capability_runtime.md)记录了本分支的接口、兼容变化、验证结果与限制。起点与选型依据见[六组实验重写稿](docs/agentscope2_multi_layer_composition_and_plugin_architecture_gpt_rewritten.md)。下方为原实验背景。
+>
+> 最小实验在 Python 3.12 环境安装 `uv pip install -e '.[dev,foreign]' 'agentscope==2.0.12'` 后执行 `python experiments/run_capability_runtime.py`。完整回归另需同级 ESPAgent 及其依赖。
+
 本仓库是围绕 **AgentScope 2.0 (`v2.0.12`)** 智能体合并（Merging）与插件化组合（Plugin-based Composition）开展的全栈实证探索工程。
 
 我们在**不修改现成仓库一行源码**的前提下，将多个真实开源/业务仓库与三类典型自研专职 Agent 进行了从 **功能原子层（L1）** 到 **声明式插件微内核层（L6）** 的六层递进融合实验，并产出了可一键复现的测试套件、量化证据与深度技术分享文章。

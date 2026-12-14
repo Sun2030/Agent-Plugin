@@ -1,4 +1,4 @@
-"""可撤销资源登记账本 (`TeardownLedger`)，保障插件运行时热卸载（Hot-Unload）零残留."""
+"""可撤销资源登记账本 (`TeardownLedger`)，逆序尝试释放每一项资源."""
 
 from __future__ import annotations
 
@@ -56,9 +56,17 @@ class TeardownLedger:
     async def teardown_all(self) -> list[str]:
         """按注册逆序（LIFO）全量撤销并清空，返回已回收资源标识列表."""
         revoked_ids: list[str] = []
+        failures = []
         for reg in reversed(self._entries):
             if not reg._released:
-                await reg.revoke()
+                try:
+                    await reg.revoke()
+                except Exception as exc:  # noqa: BLE001 - aggregate after attempting every release
+                    exc.add_note(f"{reg.plugin_id}@{reg.generation}:{reg.resource_id}")
+                    failures.append(exc)
+                    continue
                 revoked_ids.append(f"{reg.kind}:{reg.resource_id}")
         self._entries.clear()
+        if failures:
+            raise ExceptionGroup("部分资源释放失败", failures)
         return revoked_ids

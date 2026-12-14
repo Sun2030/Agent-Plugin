@@ -30,20 +30,22 @@ def register(ctx: PluginContext) -> None:
     )
 
     ctx.register_subagent(
-        build_billing_analytics_agent(name="billing_analyst"),
+        lambda policies: build_billing_analytics_agent(middlewares=policies, name="billing_analyst"),
+        name="billing_analyst",
         description="企业账单数据洞察专家，查询持卡人消费流水、额度使用率与企业剩余授信池。",
     )
     ctx.register_subagent(
-        build_risk_evaluator_agent(name="risk_auditor"),
+        lambda policies: build_risk_evaluator_agent(middlewares=policies, name="risk_auditor"),
+        name="risk_auditor",
         description="企业金融风控合规审计官，核验逾期红线、90天期限与授信敞口覆盖率。",
     )
 
     ctx.register_sop_step(
-        SOPStep(
+        lambda policies: SOPStep(
             subject="Step2_Billing_And_Risk_Audit",
             description="调取目标企业与员工实时账单及剩余授信池，完成提额风控准入校验。",
-            executor=build_risk_evaluator_agent(name="sop_risk_executor"),
-            verifier=build_sop_or_goal_verifier_agent(name="sop_risk_verifier"),
+            executor=build_risk_evaluator_agent(middlewares=policies, name="sop_risk_executor"),
+            verifier=build_sop_or_goal_verifier_agent(middlewares=policies, name="sop_risk_verifier"),
             max_attempts=2,
         ),
         step_id="risk_audit_step",

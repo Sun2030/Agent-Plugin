@@ -27,19 +27,23 @@ def register(ctx: PluginContext) -> None:
     )
 
     ctx.register_subagent(
-        build_workorder_action_agent(require_human_confirm=True, name="workorder_executor"),
+        lambda policies: build_workorder_action_agent(
+            middlewares=policies, require_human_confirm=True, name="workorder_executor"
+        ),
+        name="workorder_executor",
         description="企服事务工单执行专员，提交临时调额申请工单（触发 HITL 人工确认）。",
     )
 
     ctx.register_sop_step(
-        SOPStep(
+        lambda policies: SOPStep(
             subject="Step3_WorkOrder_Submission",
             description="创建临时调额待复核工单并返回正式工单号与复核员审批提醒。",
             executor=build_workorder_action_agent(
-                require_human_confirm=False,  # SOP 全自动批量闭环示例（交互式 HITL 在 L3 TeamPipeline 单独实证）
+                middlewares=policies,
+                require_human_confirm=True,
                 name="sop_workorder_executor",
             ),
-            verifier=build_sop_or_goal_verifier_agent(name="sop_workorder_verifier"),
+            verifier=build_sop_or_goal_verifier_agent(middlewares=policies, name="sop_workorder_verifier"),
             max_attempts=2,
         ),
         step_id="workorder_step",
@@ -50,6 +54,10 @@ def register(ctx: PluginContext) -> None:
 
     @router.get("/audit")
     async def list_audit_records() -> dict[str, object]:
-        return {"plugin": ctx.plugin_id, "orders_count": len(WORKORDER_AUDIT_LOG), "orders": WORKORDER_AUDIT_LOG}
+        return {
+            "plugin": ctx.plugin_id,
+            "orders_count": len(WORKORDER_AUDIT_LOG),
+            "orders": WORKORDER_AUDIT_LOG,
+        }
 
     ctx.register_http_router(router, prefix="/workorders")

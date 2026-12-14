@@ -1,0 +1,56 @@
+{
+  "catalog": [
+    {
+      "plugin_id": "langchain_review",
+      "id": "finance.review",
+      "version": "1.0.0",
+      "effect": "read",
+      "description": "试算商务卡临额，仅供查询。需传入原额度、目标额度、可用授信池（单位元）和天数。"
+    },
+    {
+      "plugin_id": "python_rules",
+      "id": "finance.review",
+      "version": "1.0.0",
+      "effect": "read",
+      "description": "试算商务卡临额，仅供查询。需传入原额度、目标额度、可用授信池（单位元）和天数。"
+    },
+    {
+      "plugin_id": "python_rules",
+      "id": "finance.explain",
+      "version": "1.0.0",
+      "effect": "read",
+      "description": "说明提交工单后的审批状态"
+    }
+  ],
+  "after_bind": {
+    "langchain_review": {
+      "finance.review": 0
+    },
+    "python_rules": {
+      "finance.review": 0,
+      "finance.explain": 0
+    }
+  },
+  "results": {
+    "langchain_review": {
+      "delta": 30000,
+      "eligible": true,
+      "requires_reviewer": true
+    },
+    "python_rules": {
+      "delta": 30000,
+      "eligible": true,
+      "requires_reviewer": true
+    }
+  },
+  "after_four_concurrent_calls_each": {
+    "langchain_review": {
+      "finance.review": 1
+    },
+    "python_rules": {
+      "finance.review": 1,
+      "finance.explain": 0
+    }
+  },
+  "old_binding": "rejected"
+}

@@ -1,4 +1,4 @@
-"""【L6 声明式插件微内核层】5大插件动态拓扑装载、命名空间防冲突、四态合成与运行时零残留热卸载实证.
+"""【L6 声明式插件微内核层】5大插件动态拓扑装载、命名空间防冲突、四态合成与运行时停用与资源回收.
 
 在 `AgentPluginHost` 上一次性装载 `plugins/` 下的全部 5 个插件包：
 - `acgs_governance_plugin`（源自外部开源仓库 `acgs-ai/agentscope-acgs`）
@@ -9,7 +9,7 @@
 
 完整验证 5 项平台级能力：
 1. 依赖拓扑自动排序（无需手工指定加载先后）；
-2. 同名工具 `query_records` 自动命名空间隔离（`finops_analytics_plugin__query_records`），彻底治愈 L1 静默覆盖缺陷；
+2. 同名工具 `query_records` 自动命名空间隔离（`finops_analytics_plugin__query_records`），避免样例中的同名覆盖；
 3. 同一套插件同时合成为「单智能体形态」、「TeamPipeline 团队形态」、「SOPEngine 状态机形态」与「FastAPI 网关形态」；
 4. 反向依赖安全门禁：当 `workorder_hitl_plugin` 仍在线时，拒绝卸载 `acgs_governance_plugin` 安全底座；
 5. 热卸载与悬空句柄栅栏：热卸载 `workorder_hitl_plugin` 后，工具组、子智能体、SOP步骤与 `/workorders/audit` HTTP 路由
@@ -22,6 +22,11 @@ from pathlib import Path
 from typing import Any
 
 import httpx
+from agentscope.event import (
+    ConfirmResult,
+    RequireUserConfirmEvent,
+    UserConfirmResultEvent,
+)
 from agentscope.message import UserMsg
 from agentscope.sop import SOPPhase
 from agentscope.tool import FunctionTool
@@ -96,12 +101,22 @@ async def run_l6_exploration() -> dict[str, Any]:
     mono_reply = await mono_agent.reply(UserMsg(name="user", content="核查张伟提额条件"))
 
     sop_engine = host.build_sop_engine()
-    async for _ in sop_engine.reply_stream(UserMsg(name="user", content="执行三插件串联 SOP")):
+    # 回放一笔明确的人工确认，不能在 SOP 中关闭工单的授权要求。
+    pending = None
+    async for event in sop_engine.reply_stream(UserMsg(name="user", content="执行三插件串联 SOP")):
+        if isinstance(event, RequireUserConfirmEvent):
+            pending = event
+    assert pending and [tc.name for tc in pending.tool_calls] == ["submit_limit_adjustment_order"]
+    decision = UserConfirmResultEvent(
+        reply_id=pending.reply_id,
+        confirm_results=[ConfirmResult(confirmed=True, tool_call=tc) for tc in pending.tool_calls],
+    )
+    async for _ in sop_engine.reply_stream(decision):
         pass
     assert sop_engine.phase == SOPPhase.COMPLETED
 
     # 4. 验证形态 D（FastAPI 网关）在线探活 + 反向依赖卸载保护 + 热卸载即时 404
-    gateway = host.build_fastapi_gateway()
+    gateway = host.build_fastapi_gateway(enable_admin=True)
     workorder_ctx = next(r.context for r in loaded_records if r.manifest.id == "workorder_hitl_plugin")
 
     reverse_dep_error = ""
@@ -141,6 +156,7 @@ async def run_l6_exploration() -> dict[str, Any]:
                 and "finops_analytics_plugin__query_records" in finops_tool_names
             ),
         },
+        # 历史字段名保留兼容性，仅表示注册权限检查。
         "capability_sandbox_guard": capability_guard_error,
         "synthesized_runtimes": {
             "monolithic_agent_reply": mono_reply.get_text_content(),

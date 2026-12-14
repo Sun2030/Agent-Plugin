@@ -10,6 +10,7 @@ import json
 from typing import Annotated, Any
 
 from agentscope.agent import Agent, InjectionConfig, ReActConfig
+from agentscope.middleware import MiddlewareBase
 from agentscope.model import ChatModelBase
 from agentscope.permission import PermissionBehavior, PermissionDecision
 from agentscope.tool import FunctionTool, ToolBase, Toolkit
@@ -182,10 +183,12 @@ def _default_billing_model() -> ChatModelBase:
 def build_billing_analytics_agent(
     *,
     model: ChatModelBase | None = None,
+    middlewares: list[MiddlewareBase] | None = None,
     name: str = "billing_analyst",
 ) -> Agent:
     """组装专职「企业账单与消费洞察」Agent."""
     return Agent(
+        middlewares=middlewares,
         name=name,
         system_prompt=(
             "你是企业商务卡数据洞察专家（billing_analyst），负责核查持卡人账单流水、"
